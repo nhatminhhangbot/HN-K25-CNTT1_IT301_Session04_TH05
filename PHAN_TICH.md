@@ -28,18 +28,20 @@
 
 Hình call stack với 3 giao dịch (giả sử `txs = [["ZP001", "NAP", 500000], ["ZP002", "CHI", 45000], ["ZP003", "CHI", 120000]]`):
 
+```text
 Gọi xuống (Push frame):
 net_rec(txs, i=0)
-└── chờ +500000 + net_rec(txs, i=1)
-└── chờ -45000 + net_rec(txs, i=2)
-└── chờ -120000 + net_rec(txs, i=3)
-└── chạm điều kiện dừng (i == 3 == len(txs)) -> trả về 0
+  └── chờ +500000 + net_rec(txs, i=1)
+        └── chờ -45000 + net_rec(txs, i=2)
+              └── chờ -120000 + net_rec(txs, i=3)
+                    └── chạm điều kiện dừng (i == 3 == len(txs)) -> trả về 0
 
 Trả ngược lên (Pop frame & cộng dồn):
 net_rec(txs, i=3) ──> 0
 net_rec(txs, i=2) ──> -120000 + 0 = -120000
 net_rec(txs, i=1) ──> -45000 + (-120000) = -165000
 net_rec(txs, i=0) ──> 500000 + (-165000) = 335000
+```
 
 Số khung cùng lúc với n giao dịch, bộ nhớ phụ:
 
